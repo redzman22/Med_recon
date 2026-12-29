@@ -103,7 +103,7 @@ export function PatientListPage({ user }: PatientListPageProps) {
       ) : null}
 
       <section className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-        <table className="min-w-full text-left text-sm">
+        <table className="min-w-[40rem] w-full text-left text-sm">
           <thead className="bg-slate-50 text-slate-600">
             <tr>
               <th className="px-4 py-3 font-medium">HN</th>
