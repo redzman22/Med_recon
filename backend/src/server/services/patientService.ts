@@ -1,9 +1,4 @@
-import type {
-  MedicationHistoryItem,
-  Paginated,
-  Patient,
-  PatientWriteInput,
-} from "@med-recon/shared";
+import type { Paginated, Patient, PatientWriteInput } from "@med-recon/shared";
 import { GENDERS } from "@med-recon/shared";
 import type { GoogleSheetsService } from "./googleSheetsService.js";
 import type { AuditService } from "./auditService.js";
@@ -32,28 +27,6 @@ function toPatient(record: Record<string, string>): Patient {
     updated_by: record.updated_by ?? "",
     is_active: record.is_active === "TRUE",
     version: Number(record.version || "1"),
-  };
-}
-
-function toMedicationHistoryItem(record: Record<string, string>): MedicationHistoryItem {
-  return {
-    id: record.id,
-    patient_id: record.patient_id ?? "",
-    encounter_id: record.encounter_id ?? "",
-    medication_name: record.medication_name ?? "",
-    generic_name: record.generic_name ?? "",
-    brand_name: record.brand_name ?? "",
-    strength: record.strength ?? "",
-    dosage_form: record.dosage_form ?? "",
-    dose: record.dose ?? "",
-    dose_unit: record.dose_unit ?? "",
-    route: record.route ?? "",
-    frequency: record.frequency ?? "",
-    medication_status: record.medication_status ?? "",
-    verification_status: record.verification_status ?? "",
-    start_date: record.start_date ?? "",
-    stop_date: record.stop_date ?? "",
-    remarks: record.remarks ?? "",
   };
 }
 
@@ -203,15 +176,5 @@ export class PatientService {
       newValues: updated,
     });
     return toPatient(updated);
-  }
-
-  async listMedicationHistory(patientId: string): Promise<MedicationHistoryItem[]> {
-    await this.getById(patientId);
-    const records = await this.sheets.findRecords("Medication_History", {
-      patient_id: patientId,
-    });
-    return records
-      .filter((row) => row.is_deleted !== "TRUE")
-      .map(toMedicationHistoryItem);
   }
 }

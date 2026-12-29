@@ -32,6 +32,36 @@ export const SYNTHETIC_DEPARTMENTS = [
   },
 ] as const;
 
+export const SYNTHETIC_MEDICATIONS = [
+  {
+    medication_code: "SYN-MED-001",
+    generic_name: "Amlodipine",
+    brand_name: "Norvasc",
+    strength: "5 mg",
+    dosage_form: "Tablet",
+    route: "Oral",
+    unit: "tablet",
+  },
+  {
+    medication_code: "SYN-MED-002",
+    generic_name: "Metformin",
+    brand_name: "Glucophage",
+    strength: "500 mg",
+    dosage_form: "Tablet",
+    route: "Oral",
+    unit: "tablet",
+  },
+  {
+    medication_code: "SYN-MED-003",
+    generic_name: "Paracetamol",
+    brand_name: "Tylenol",
+    strength: "500 mg",
+    dosage_form: "Tablet",
+    route: "Oral",
+    unit: "tablet",
+  },
+] as const;
+
 export const SYNTHETIC_SOURCES = [
   {
     source_name: "Patient Interview",
@@ -105,6 +135,17 @@ export async function seedSyntheticData(
         is_active: "TRUE",
         created_at: nowIso(),
         version: "1",
+      });
+    }
+  }
+
+  const medications = await sheets.getAllRecords("Medication_Master");
+  for (const medication of SYNTHETIC_MEDICATIONS) {
+    const exists = medications.find((row) => row.medication_code === medication.medication_code);
+    if (!exists) {
+      await sheets.createRecord("Medication_Master", {
+        ...medication,
+        is_active: "TRUE",
       });
     }
   }

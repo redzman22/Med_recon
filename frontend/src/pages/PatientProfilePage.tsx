@@ -27,7 +27,6 @@ export function PatientProfilePage({ user }: PatientProfilePageProps) {
   const [patient, setPatient] = useState<Patient | null>(null);
   const [encounters, setEncounters] = useState<Encounter[]>([]);
   const [medications, setMedications] = useState<MedicationHistoryItem[]>([]);
-  const [historyMessage, setHistoryMessage] = useState("");
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -57,7 +56,6 @@ export function PatientProfilePage({ user }: PatientProfilePageProps) {
       setPatient(nextPatient);
       setEncounters(nextEncounters);
       setMedications(history.items);
-      setHistoryMessage(history.message);
       setDepartments(nextDepartments);
       setDepartmentId((current) => current || nextDepartments[0]?.id || "");
     } catch (err) {
@@ -316,8 +314,22 @@ export function PatientProfilePage({ user }: PatientProfilePageProps) {
       </section>
 
       <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <h3 className="text-lg font-semibold">Medication History</h3>
-        <p className="mt-1 text-sm text-slate-600">{historyMessage}</p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-lg font-semibold">Medication History</h3>
+            <p className="text-sm text-slate-600">
+              บันทึกได้หลายรายการต่อผู้ป่วย รายการใหม่เป็น Unverified และบันทึกข้อมูลไม่ครบได้
+            </p>
+          </div>
+          {writable ? (
+            <Link
+              className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+              to={`/medication-history/new?patientId=${patient.id}`}
+            >
+              เพิ่มรายการยา
+            </Link>
+          ) : null}
+        </div>
         <div className="mt-4 overflow-x-auto">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-slate-50 text-slate-600">
@@ -333,7 +345,11 @@ export function PatientProfilePage({ user }: PatientProfilePageProps) {
             <tbody>
               {medications.map((item) => (
                 <tr key={item.id} className="border-t border-slate-100">
-                  <td className="px-3 py-2">{item.medication_name}</td>
+                  <td className="px-3 py-2">
+                    <Link className="font-medium text-teal-800 hover:underline" to={`/medication-history/${item.id}`}>
+                      {item.medication_name}
+                    </Link>
+                  </td>
                   <td className="px-3 py-2">
                     {item.dose} {item.dose_unit}
                   </td>

@@ -111,4 +111,10 @@ export function validateRecord(
       throw new ValidationError("discharge date ต้องไม่ก่อน admission date");
     }
   }
+
+  if (sheetName === "Medication_History" && record.start_date && record.stop_date) {
+    if (record.stop_date < record.start_date) {
+      throw new ValidationError("stop date ต้องไม่ก่อน start date");
+    }
+  }
 }

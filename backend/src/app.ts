@@ -8,12 +8,19 @@ import { AuthService } from "./server/services/authService.js";
 import { AuditService } from "./server/services/auditService.js";
 import { PatientService } from "./server/services/patientService.js";
 import { EncounterService } from "./server/services/encounterService.js";
+import { MedicationMasterService } from "./server/services/medicationMasterService.js";
+import { MedicationHistoryService } from "./server/services/medicationHistoryService.js";
 import { healthRouter } from "./server/routes/health.js";
 import { authRouter } from "./server/routes/auth.js";
 import { adminRouter } from "./server/routes/admin.js";
 import { patientsRouter } from "./server/routes/patients.js";
 import { encountersRouter } from "./server/routes/encounters.js";
 import { departmentsRouter } from "./server/routes/departments.js";
+import { medicationMasterRouter } from "./server/routes/medicationMaster.js";
+import {
+  medicationHistoryRouter,
+  medicationSourcesRouter,
+} from "./server/routes/medicationHistory.js";
 import { errorHandler } from "./server/middleware/errorHandler.js";
 
 export interface AppDependencies {
@@ -53,11 +60,16 @@ export function createApp(deps: AppDependencies) {
     );
     const patients = new PatientService(sheets, audit);
     const encounters = new EncounterService(sheets, audit);
+    const medicationMaster = new MedicationMasterService(sheets, audit);
+    const medicationHistory = new MedicationHistoryService(sheets, audit);
     app.use("/api/auth", authRouter(auth, deps.config));
     app.use("/api/admin", adminRouter(auth));
-    app.use("/api/patients", patientsRouter(auth, patients, encounters));
+    app.use("/api/patients", patientsRouter(auth, patients, encounters, medicationHistory));
     app.use("/api/encounters", encountersRouter(auth, encounters));
     app.use("/api/departments", departmentsRouter(auth, encounters));
+    app.use("/api/medication-master", medicationMasterRouter(auth, medicationMaster));
+    app.use("/api/medication-history", medicationHistoryRouter(auth, medicationHistory));
+    app.use("/api/medication-sources", medicationSourcesRouter(auth, medicationHistory));
   } else {
     const unavailable = (
       _req: express.Request,
@@ -73,6 +85,9 @@ export function createApp(deps: AppDependencies) {
     app.use("/api/patients", unavailable);
     app.use("/api/encounters", unavailable);
     app.use("/api/departments", unavailable);
+    app.use("/api/medication-master", unavailable);
+    app.use("/api/medication-history", unavailable);
+    app.use("/api/medication-sources", unavailable);
   }
 
   app.use(errorHandler);

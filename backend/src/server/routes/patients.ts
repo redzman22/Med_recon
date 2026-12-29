@@ -2,6 +2,7 @@ import { Router } from "express";
 import type { AuthService } from "../services/authService.js";
 import type { PatientService } from "../services/patientService.js";
 import type { EncounterService } from "../services/encounterService.js";
+import type { MedicationHistoryService } from "../services/medicationHistoryService.js";
 import { requireAuth, type AuthedRequest } from "../middleware/auth.js";
 import { requirePermission } from "../middleware/rbac.js";
 
@@ -13,6 +14,7 @@ export function patientsRouter(
   auth: AuthService,
   patients: PatientService,
   encounters: EncounterService,
+  history: MedicationHistoryService,
 ): Router {
   const router = Router();
   router.use(requireAuth(auth));
@@ -93,12 +95,41 @@ export function patientsRouter(
     requirePermission("medication_history.read"),
     async (req, res, next) => {
       try {
-        const items = await patients.listMedicationHistory(routeId(req.params.id));
+        const items = await history.listForPatient(routeId(req.params.id));
         res.json({
           items,
-          writable: false,
-          message: "การบันทึก Medication History จะเปิดในระยะที่ 3",
+          writable: true,
         });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.post(
+    "/:id/medication-history",
+    requirePermission("medication_history.write"),
+    async (req: AuthedRequest, res, next) => {
+      try {
+        const item = await history.create(routeId(req.params.id), req.body ?? {}, req.user!.id);
+        res.status(201).json({ item });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  router.post(
+    "/:id/medication-history/batch",
+    requirePermission("medication_history.write"),
+    async (req: AuthedRequest, res, next) => {
+      try {
+        const items = await history.createMany(
+          routeId(req.params.id),
+          Array.isArray(req.body?.items) ? req.body.items : [],
+          req.user!.id,
+        );
+        res.status(201).json({ items });
       } catch (error) {
         next(error);
       }

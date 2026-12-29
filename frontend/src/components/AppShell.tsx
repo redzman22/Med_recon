@@ -10,7 +10,8 @@ interface AppShellProps {
 const NAV = [
   { to: "/", label: "หน้าหลัก", enabled: true },
   { to: "/patients", label: "จัดการผู้ป่วย", enabled: true },
-  { to: "/medication-history", label: "Medication History", enabled: false },
+  { to: "/medication-master", label: "Medication Master", enabled: true },
+  { to: "/medication-history", label: "Medication History", enabled: true },
   { to: "/import", label: "Excel Import", enabled: false },
   { to: "/verification", label: "Medication Verification", enabled: false },
   { to: "/reconciliation", label: "Medication Reconciliation", enabled: false },
