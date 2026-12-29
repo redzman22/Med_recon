@@ -5,6 +5,10 @@ import type {
   EncounterWriteInput,
   HealthResponse,
   MedicationHistoryItem,
+  MedicationHistoryWriteInput,
+  MedicationMaster,
+  MedicationMasterWriteInput,
+  MedicationSource,
   Paginated,
   Patient,
   PatientWriteInput,
@@ -142,12 +146,162 @@ export async function createEncounter(
 export async function fetchMedicationHistory(patientId: string): Promise<{
   items: MedicationHistoryItem[];
   writable: boolean;
-  message: string;
 }> {
   const response = await fetch(`/api/patients/${patientId}/medication-history`, {
     credentials: "include",
   });
   return parseJson(response);
+}
+
+export async function searchMedicationMaster(params: {
+  q?: string;
+  includeInactive?: boolean;
+  page?: number;
+  pageSize?: number;
+}): Promise<Paginated<MedicationMaster>> {
+  const query = new URLSearchParams();
+  if (params.q) query.set("q", params.q);
+  if (params.includeInactive) query.set("includeInactive", "true");
+  if (params.page) query.set("page", String(params.page));
+  if (params.pageSize) query.set("pageSize", String(params.pageSize));
+  const response = await fetch(`/api/medication-master?${query.toString()}`, {
+    credentials: "include",
+  });
+  return parseJson<Paginated<MedicationMaster>>(response);
+}
+
+export async function fetchMedicationMaster(id: string): Promise<MedicationMaster> {
+  const response = await fetch(`/api/medication-master/${id}`, { credentials: "include" });
+  const data = await parseJson<{ medication: MedicationMaster }>(response);
+  return data.medication;
+}
+
+export async function createMedicationMaster(
+  input: MedicationMasterWriteInput,
+): Promise<MedicationMaster> {
+  const response = await fetch("/api/medication-master", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const data = await parseJson<{ medication: MedicationMaster }>(response);
+  return data.medication;
+}
+
+export async function updateMedicationMaster(
+  id: string,
+  input: MedicationMasterWriteInput,
+): Promise<MedicationMaster> {
+  const response = await fetch(`/api/medication-master/${id}`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const data = await parseJson<{ medication: MedicationMaster }>(response);
+  return data.medication;
+}
+
+export async function deactivateMedicationMaster(
+  id: string,
+  version: number,
+): Promise<MedicationMaster> {
+  const response = await fetch(`/api/medication-master/${id}/deactivate`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ version }),
+  });
+  const data = await parseJson<{ medication: MedicationMaster }>(response);
+  return data.medication;
+}
+
+export async function fetchMedicationSources(): Promise<MedicationSource[]> {
+  const response = await fetch("/api/medication-sources", { credentials: "include" });
+  const data = await parseJson<{ items: MedicationSource[] }>(response);
+  return data.items;
+}
+
+export async function searchMedicationHistory(params: {
+  q?: string;
+  patientId?: string;
+  medicationStatus?: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<Paginated<MedicationHistoryItem>> {
+  const query = new URLSearchParams();
+  if (params.q) query.set("q", params.q);
+  if (params.patientId) query.set("patientId", params.patientId);
+  if (params.medicationStatus) query.set("medicationStatus", params.medicationStatus);
+  if (params.page) query.set("page", String(params.page));
+  if (params.pageSize) query.set("pageSize", String(params.pageSize));
+  const response = await fetch(`/api/medication-history?${query.toString()}`, {
+    credentials: "include",
+  });
+  return parseJson<Paginated<MedicationHistoryItem>>(response);
+}
+
+export async function fetchMedicationHistoryItem(id: string): Promise<MedicationHistoryItem> {
+  const response = await fetch(`/api/medication-history/${id}`, { credentials: "include" });
+  const data = await parseJson<{ item: MedicationHistoryItem }>(response);
+  return data.item;
+}
+
+export async function createMedicationHistory(
+  patientId: string,
+  input: MedicationHistoryWriteInput,
+): Promise<MedicationHistoryItem> {
+  const response = await fetch(`/api/patients/${patientId}/medication-history`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const data = await parseJson<{ item: MedicationHistoryItem }>(response);
+  return data.item;
+}
+
+export async function createMedicationHistoryBatch(
+  patientId: string,
+  items: MedicationHistoryWriteInput[],
+): Promise<MedicationHistoryItem[]> {
+  const response = await fetch(`/api/patients/${patientId}/medication-history/batch`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items }),
+  });
+  const data = await parseJson<{ items: MedicationHistoryItem[] }>(response);
+  return data.items;
+}
+
+export async function updateMedicationHistory(
+  id: string,
+  input: MedicationHistoryWriteInput,
+): Promise<MedicationHistoryItem> {
+  const response = await fetch(`/api/medication-history/${id}`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const data = await parseJson<{ item: MedicationHistoryItem }>(response);
+  return data.item;
+}
+
+export async function softDeleteMedicationHistory(
+  id: string,
+  version: number,
+): Promise<MedicationHistoryItem> {
+  const response = await fetch(`/api/medication-history/${id}/soft-delete`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ version }),
+  });
+  const data = await parseJson<{ item: MedicationHistoryItem }>(response);
+  return data.item;
 }
 
 export function canWriteClinical(role: PublicUser["role"]): boolean {

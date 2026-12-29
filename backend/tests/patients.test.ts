@@ -135,7 +135,7 @@ describe("patient management", () => {
     const history = await agent.get(`/api/patients/${id}/medication-history`);
     expect(history.status).toBe(200);
     expect(history.body.items).toEqual([]);
-    expect(history.body.writable).toBe(false);
+    expect(history.body.writable).toBe(true);
   });
 
   it("rejects unauthenticated patient access", async () => {

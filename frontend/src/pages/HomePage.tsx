@@ -45,12 +45,20 @@ export function HomePage({ user }: HomePageProps) {
             <dd className="font-medium">{user.role}</dd>
           </div>
         </dl>
-        <Link
-          className="mt-5 inline-flex rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
-          to="/patients"
-        >
-          ไปที่การจัดการผู้ป่วย
-        </Link>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link
+            className="inline-flex rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+            to="/patients"
+          >
+            ไปที่การจัดการผู้ป่วย
+          </Link>
+          <Link
+            className="inline-flex rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50"
+            to="/medication-history"
+          >
+            ไปที่ Medication History
+          </Link>
+        </div>
       </section>
       <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <h2 className="text-lg font-semibold">สถานะระบบ</h2>
@@ -72,8 +80,9 @@ export function HomePage({ user }: HomePageProps) {
         ) : null}
       </section>
       <section className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm text-slate-600">
-        ระยะที่ 2 เปิดการลงทะเบียนผู้ป่วย การค้นหาด้วย HN และชื่อ การแก้ไขโปรไฟล์ การสร้าง
-        encounter และประวัติ encounter ส่วน Medication History จะบันทึกได้ในระยะที่ 3
+        ระยะที่ 3 เปิด Medication Master และ Medication History ได้แก่ การเพิ่ม แก้ไข ดู
+        และค้นหารายการยา การบันทึกหลายรายการต่อผู้ป่วย แหล่งข้อมูล ผู้ให้ข้อมูล สถานะยา
+        วันเริ่มและวันหยุดยา และบันทึกระเบียนที่ยังไม่ครบ รายการใหม่เป็น Unverified
         ใช้ข้อมูลสังเคราะห์เท่านั้น
       </section>
     </div>

@@ -11,7 +11,11 @@ export type Permission =
   | "encounters.read"
   | "encounters.write"
   | "departments.read"
-  | "medication_history.read";
+  | "medication_history.read"
+  | "medication_history.write"
+  | "medication_master.read"
+  | "medication_master.write"
+  | "medication_sources.read";
 
 const CLINICAL_READ: Permission[] = [
   "auth.me",
@@ -20,12 +24,16 @@ const CLINICAL_READ: Permission[] = [
   "encounters.read",
   "departments.read",
   "medication_history.read",
+  "medication_master.read",
+  "medication_sources.read",
 ];
 
 const CLINICAL_WRITE: Permission[] = [
   ...CLINICAL_READ,
   "patients.write",
   "encounters.write",
+  "medication_history.write",
+  "medication_master.write",
 ];
 
 const MATRIX: Record<Role, ReadonlySet<Permission | "*">> = {

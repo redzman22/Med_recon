@@ -9,6 +9,14 @@ import { PatientListPage } from "./pages/PatientListPage";
 import { PatientRegisterPage } from "./pages/PatientRegisterPage";
 import { PatientProfilePage } from "./pages/PatientProfilePage";
 import { PatientEditPage } from "./pages/PatientEditPage";
+import { MedicationMasterListPage } from "./pages/MedicationMasterListPage";
+import { MedicationMasterCreatePage } from "./pages/MedicationMasterCreatePage";
+import { MedicationMasterDetailPage } from "./pages/MedicationMasterDetailPage";
+import { MedicationMasterEditPage } from "./pages/MedicationMasterEditPage";
+import { MedicationHistoryListPage } from "./pages/MedicationHistoryListPage";
+import { MedicationHistoryCreatePage } from "./pages/MedicationHistoryCreatePage";
+import { MedicationHistoryDetailPage } from "./pages/MedicationHistoryDetailPage";
+import { MedicationHistoryEditPage } from "./pages/MedicationHistoryEditPage";
 
 export function App() {
   const [user, setUser] = useState<PublicUser | null>(null);
@@ -50,6 +58,50 @@ export function App() {
             path="/patients/:id/edit"
             element={
               canWriteClinical(user.role) ? <PatientEditPage /> : <Navigate to="/patients" replace />
+            }
+          />
+          <Route path="/medication-master" element={<MedicationMasterListPage user={user} />} />
+          <Route
+            path="/medication-master/new"
+            element={
+              canWriteClinical(user.role) ? (
+                <MedicationMasterCreatePage />
+              ) : (
+                <Navigate to="/medication-master" replace />
+              )
+            }
+          />
+          <Route path="/medication-master/:id" element={<MedicationMasterDetailPage user={user} />} />
+          <Route
+            path="/medication-master/:id/edit"
+            element={
+              canWriteClinical(user.role) ? (
+                <MedicationMasterEditPage />
+              ) : (
+                <Navigate to="/medication-master" replace />
+              )
+            }
+          />
+          <Route path="/medication-history" element={<MedicationHistoryListPage user={user} />} />
+          <Route
+            path="/medication-history/new"
+            element={
+              canWriteClinical(user.role) ? (
+                <MedicationHistoryCreatePage />
+              ) : (
+                <Navigate to="/medication-history" replace />
+              )
+            }
+          />
+          <Route path="/medication-history/:id" element={<MedicationHistoryDetailPage user={user} />} />
+          <Route
+            path="/medication-history/:id/edit"
+            element={
+              canWriteClinical(user.role) ? (
+                <MedicationHistoryEditPage />
+              ) : (
+                <Navigate to="/medication-history" replace />
+              )
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />

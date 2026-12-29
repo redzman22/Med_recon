@@ -117,10 +117,64 @@ export interface Department {
   is_active: boolean;
 }
 
+export const MEDICATION_STATUSES = [
+  "Currently Taking",
+  "Discontinued",
+  "Not Taking",
+  "Unknown",
+] as const;
+export type MedicationStatus = (typeof MEDICATION_STATUSES)[number];
+
+export const VERIFICATION_STATUSES = [
+  "Unverified",
+  "Pending Verification",
+  "Verified",
+  "Unable to Verify",
+] as const;
+export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number];
+
+export interface MedicationMaster {
+  id: string;
+  medication_code: string;
+  generic_name: string;
+  brand_name: string;
+  strength: string;
+  dosage_form: string;
+  route: string;
+  unit: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface MedicationMasterWriteInput {
+  medication_code: string;
+  generic_name: string;
+  brand_name?: string;
+  strength?: string;
+  dosage_form?: string;
+  route?: string;
+  unit?: string;
+  version?: number;
+}
+
+export interface MedicationSource {
+  id: string;
+  source_name: string;
+  source_type: string;
+  description: string;
+  is_active: boolean;
+}
+
 export interface MedicationHistoryItem {
   id: string;
   patient_id: string;
+  patient_hn: string;
+  patient_name: string;
   encounter_id: string;
+  encounter_number: string;
+  medication_master_id: string;
   medication_name: string;
   generic_name: string;
   brand_name: string;
@@ -130,11 +184,51 @@ export interface MedicationHistoryItem {
   dose_unit: string;
   route: string;
   frequency: string;
-  medication_status: string;
-  verification_status: string;
+  frequency_details: string;
   start_date: string;
   stop_date: string;
+  medication_status: string;
+  indication: string;
+  source_id: string;
+  source_name: string;
+  source_description: string;
+  information_provider: string;
+  information_date: string;
+  verification_status: string;
   remarks: string;
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+  updated_by: string;
+  version: number;
+  is_deleted: boolean;
+}
+
+export interface MedicationHistoryWriteInput {
+  patient_id?: string;
+  encounter_id?: string;
+  medication_master_id?: string;
+  medication_name: string;
+  generic_name?: string;
+  brand_name?: string;
+  strength?: string;
+  dosage_form?: string;
+  dose?: string;
+  dose_unit?: string;
+  route?: string;
+  frequency?: string;
+  frequency_details?: string;
+  start_date?: string;
+  stop_date?: string;
+  medication_status?: string;
+  indication?: string;
+  source_id?: string;
+  source_description?: string;
+  information_provider?: string;
+  information_date?: string;
+  verification_status?: string;
+  remarks?: string;
+  version?: number;
 }
 
 export interface Paginated<T> {
