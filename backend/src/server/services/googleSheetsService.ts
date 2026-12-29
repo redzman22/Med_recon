@@ -254,7 +254,12 @@ export class GoogleSheetsService {
       if (!value) continue;
       const clash = existing.find((row) => {
         if (ignoreId && row.id === ignoreId) return false;
-        if ((row[rule.field] ?? "") !== value) return false;
+        const existingValue = row[rule.field] ?? "";
+        const matches =
+          sheetName === "Patients" && rule.field === "hn"
+            ? existingValue.trim().toLowerCase() === value.trim().toLowerCase()
+            : existingValue === value;
+        if (!matches) return false;
         if (rule.activeField && (row[rule.activeField] ?? "") !== (rule.activeValue ?? "TRUE")) {
           return false;
         }

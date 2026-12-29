@@ -42,4 +42,111 @@ export interface AuthMeResponse {
 export interface ApiErrorBody {
   error: string;
   code?: string;
+  current?: Record<string, string>;
+}
+
+export const GENDERS = ["Male", "Female", "Other", "Unknown"] as const;
+export type Gender = (typeof GENDERS)[number];
+
+export const ENCOUNTER_TYPES = ["OPD", "IPD", "ER", "Other"] as const;
+export type EncounterType = (typeof ENCOUNTER_TYPES)[number];
+
+export const ENCOUNTER_STATUSES = ["Planned", "Active", "Discharged", "Cancelled"] as const;
+export type EncounterStatus = (typeof ENCOUNTER_STATUSES)[number];
+
+export interface Patient {
+  id: string;
+  hn: string;
+  first_name: string;
+  last_name: string;
+  date_of_birth: string;
+  gender: string;
+  phone: string;
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+  updated_by: string;
+  is_active: boolean;
+  version: number;
+}
+
+export interface PatientWriteInput {
+  hn: string;
+  first_name: string;
+  last_name: string;
+  date_of_birth: string;
+  gender: string;
+  phone?: string;
+  version?: number;
+}
+
+export interface Encounter {
+  id: string;
+  patient_id: string;
+  encounter_number: string;
+  encounter_type: string;
+  admission_date: string;
+  discharge_date: string;
+  department_id: string;
+  department_name: string;
+  ward: string;
+  diagnosis: string;
+  encounter_status: string;
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+  version: number;
+}
+
+export interface EncounterWriteInput {
+  encounter_number?: string;
+  encounter_type: string;
+  admission_date: string;
+  discharge_date?: string;
+  department_id: string;
+  ward?: string;
+  diagnosis?: string;
+  encounter_status: string;
+}
+
+export interface Department {
+  id: string;
+  department_code: string;
+  department_name: string;
+  department_type: string;
+  is_active: boolean;
+}
+
+export interface MedicationHistoryItem {
+  id: string;
+  patient_id: string;
+  encounter_id: string;
+  medication_name: string;
+  generic_name: string;
+  brand_name: string;
+  strength: string;
+  dosage_form: string;
+  dose: string;
+  dose_unit: string;
+  route: string;
+  frequency: string;
+  medication_status: string;
+  verification_status: string;
+  start_date: string;
+  stop_date: string;
+  remarks: string;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface PatientSearchQuery {
+  hn?: string;
+  name?: string;
+  page?: number;
+  pageSize?: number;
 }

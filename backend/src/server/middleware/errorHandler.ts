@@ -9,7 +9,7 @@ export function errorHandler(
 ): void {
   if (error instanceof ConflictError) {
     res.status(409).json({
-      error: error.message,
+      error: "ข้อมูลถูกแก้ไขโดยผู้ใช้อื่น กรุณาโหลดข้อมูลล่าสุดแล้วลองใหม่",
       code: error.code,
       current: sanitizeRecord(error.current),
     });

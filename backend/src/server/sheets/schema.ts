@@ -388,6 +388,13 @@ export const INTEGER_FIELDS: Partial<Record<SheetName, string[]>> = {
 };
 
 export const ENUM_FIELDS: Partial<Record<SheetName, Record<string, string[]>>> = {
+  Patients: {
+    gender: ["Male", "Female", "Other", "Unknown"],
+  },
+  Encounters: {
+    encounter_type: ["OPD", "IPD", "ER", "Other"],
+    encounter_status: ["Planned", "Active", "Discharged", "Cancelled"],
+  },
   Users: {
     role: ["Administrator", "Pharmacist", "Physician", "Nurse", "Viewer"],
   },
@@ -509,7 +516,7 @@ export const FOREIGN_KEYS: Partial<Record<SheetName, ForeignKeyRule[]>> = {
 export const UNIQUE_ACTIVE_KEYS: Partial<
   Record<SheetName, { field: string; activeField?: string; activeValue?: string }[]>
 > = {
-  Patients: [{ field: "hn", activeField: "is_active", activeValue: "TRUE" }],
+  Patients: [{ field: "hn" }],
   Users: [{ field: "username" }, { field: "email" }],
   Departments: [{ field: "department_code", activeField: "is_active", activeValue: "TRUE" }],
   Medication_Master: [

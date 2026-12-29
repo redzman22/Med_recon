@@ -6,9 +6,14 @@ import type { AppConfig } from "./config.js";
 import type { GoogleSheetsService } from "./server/services/googleSheetsService.js";
 import { AuthService } from "./server/services/authService.js";
 import { AuditService } from "./server/services/auditService.js";
+import { PatientService } from "./server/services/patientService.js";
+import { EncounterService } from "./server/services/encounterService.js";
 import { healthRouter } from "./server/routes/health.js";
 import { authRouter } from "./server/routes/auth.js";
 import { adminRouter } from "./server/routes/admin.js";
+import { patientsRouter } from "./server/routes/patients.js";
+import { encountersRouter } from "./server/routes/encounters.js";
+import { departmentsRouter } from "./server/routes/departments.js";
 import { errorHandler } from "./server/middleware/errorHandler.js";
 
 export interface AppDependencies {
@@ -46,21 +51,28 @@ export function createApp(deps: AppDependencies) {
       deps.config.sessionSecret,
       deps.config.sessionTtlMinutes,
     );
+    const patients = new PatientService(sheets, audit);
+    const encounters = new EncounterService(sheets, audit);
     app.use("/api/auth", authRouter(auth, deps.config));
     app.use("/api/admin", adminRouter(auth));
+    app.use("/api/patients", patientsRouter(auth, patients, encounters));
+    app.use("/api/encounters", encountersRouter(auth, encounters));
+    app.use("/api/departments", departmentsRouter(auth, encounters));
   } else {
-    app.use("/api/auth", (_req, res) => {
+    const unavailable = (
+      _req: express.Request,
+      res: express.Response,
+    ) => {
       res.status(503).json({
         error: "ยังไม่ได้ตั้งค่า Google Sheets",
         code: "SHEETS_NOT_CONFIGURED",
       });
-    });
-    app.use("/api/admin", (_req, res) => {
-      res.status(503).json({
-        error: "ยังไม่ได้ตั้งค่า Google Sheets",
-        code: "SHEETS_NOT_CONFIGURED",
-      });
-    });
+    };
+    app.use("/api/auth", unavailable);
+    app.use("/api/admin", unavailable);
+    app.use("/api/patients", unavailable);
+    app.use("/api/encounters", unavailable);
+    app.use("/api/departments", unavailable);
   }
 
   app.use(errorHandler);

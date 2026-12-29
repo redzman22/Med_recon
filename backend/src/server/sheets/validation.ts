@@ -102,7 +102,13 @@ export function validateRecord(
   if (sheetName === "Patients" && record.date_of_birth) {
     const today = new Date().toISOString().slice(0, 10);
     if (record.date_of_birth > today) {
-      throw new ValidationError("Patients.date_of_birth must not be in the future");
+      throw new ValidationError("วันเกิดต้องไม่เป็นวันในอนาคต");
+    }
+  }
+
+  if (sheetName === "Encounters" && record.admission_date && record.discharge_date) {
+    if (record.discharge_date < record.admission_date) {
+      throw new ValidationError("discharge date ต้องไม่ก่อน admission date");
     }
   }
 }
