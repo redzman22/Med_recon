@@ -2,7 +2,7 @@
 
 ระบบจัดการประวัติยาและการทบทวนรายการยา (Medication History & Reconciliation Management System) ใช้ Google Sheets เป็นฐานข้อมูลหลัก
 
-ระยะที่ 1 ครอบคลุมการตั้งโปรเจกต์ การเชื่อม Google Sheets API การยืนยันตัวตน และแผ่นงานฐานข้อมูล ยังไม่มีโมดูลทางคลินิก
+ระยะที่ 2 ครอบคลุมการลงทะเบียนผู้ป่วย การค้นหาด้วย HN และชื่อ การแก้ไขข้อมูลผู้ป่วย โปรไฟล์ผู้ป่วย การสร้าง encounter ประวัติ encounter และหน้าดู Medication History แบบอ่านอย่างเดียว ยังไม่มีการบันทึก Medication History, Excel import, verification, reconciliation, transmission, dashboard หรือการ deploy จริง
 
 ## ข้อกำหนด
 
@@ -29,6 +29,8 @@ cp .env.example .env
 npm install
 npm run build -w shared
 ```
+
+บน Windows ใช้ `copy .env.example .env` แทน `cp`
 
 กรอกค่าใน `.env` ห้าม commit ไฟล์ `.env`
 
@@ -65,6 +67,8 @@ npm run bootstrap:sheets
 - แผนกตัวอย่าง
 - แหล่งข้อมูลยาเริ่มต้น
 
+ระยะที่ 2 ไม่เพิ่มแผ่นงานใหม่ ผู้ป่วยและ encounter ถูกบันทึกลงแผ่น `Patients` และ `Encounters`
+
 ## รันสำหรับพัฒนา
 
 ตั้ง `SESSION_SECRET` ใน `.env` ก่อนเริ่ม API
@@ -76,7 +80,23 @@ npm run dev
 - Frontend: http://localhost:5173
 - API health: http://localhost:3001/api/health
 
-หน้าเข้าสู่ระบบเป็นภาษาไทย หลังเข้าสู่ระบบจะเห็นหน้าสถานะชั่วคราว
+หน้าเข้าสู่ระบบเป็นภาษาไทย หลังเข้าสู่ระบบเปิดเมนูจัดการผู้ป่วยได้
+
+## API ระยะที่ 2
+
+ทุกเส้นทางด้านล่างต้องเข้าสู่ระบบ สิทธิ์ตรวจที่ backend
+
+- `GET /api/patients?hn=&name=&page=&pageSize=` ค้นหาผู้ป่วยที่ยังใช้งาน
+- `POST /api/patients` ลงทะเบียนผู้ป่วย ห้าม HN ซ้ำ
+- `GET /api/patients/:id` โปรไฟล์ผู้ป่วย
+- `PATCH /api/patients/:id` แก้ไขผู้ป่วย ต้องส่ง `version` ล่าสุด
+- `GET /api/patients/:id/encounters` ประวัติ encounter
+- `POST /api/patients/:id/encounters` สร้าง encounter ผู้ป่วยหนึ่งคนมีได้หลายรายการ
+- `GET /api/encounters/:id` รายละเอียด encounter
+- `GET /api/patients/:id/medication-history` อ่านรายการยาที่มีอยู่ ยังเขียนไม่ได้
+- `GET /api/departments` รายชื่อแผนกสำหรับสร้าง encounter
+
+บทบาท Viewer อ่านได้อย่างเดียว Pharmacist, Physician, Nurse และ Administrator เขียนข้อมูลผู้ป่วยและ encounter ได้
 
 ## ทดสอบ
 
@@ -84,20 +104,29 @@ npm run dev
 npm test
 ```
 
-ชุดทดสอบระยะที่ 1 ใช้ที่เก็บในหน่วยความจำเมื่อยังไม่มี Google credentials และจะเรียก Sheets จริงเมื่อตั้งค่าครบแล้ว
+ชุดทดสอบใช้ที่เก็บในหน่วยความจำเมื่อยังไม่มี Google credentials และจะเรียก Sheets จริงเมื่อตั้งค่าครบแล้ว
 
-ทดสอบด้วยมือ:
+ทดสอบด้วยมือบน Windows:
 
-1. เปิดหน้าเข้าสู่ระบบ ตรวจว่าข้อความเป็นภาษาไทย
-2. เข้าสู่ระบบด้วยบัญชี bootstrap สังเคราะห์
-3. ตรวจว่าหน้าหลังเข้าสู่ระบบไม่แสดง `password_hash`
-4. ออกจากระบบ แล้วเรียก `/api/auth/me` ต้องได้ 401
-5. เรียก `/api/health` ต้องไม่มีแถวข้อมูลในชีต
+1. เปิด PowerShell ในโฟลเดอร์โปรเจกต์
+2. `copy .env.example .env` แล้วกรอกค่าฝั่งเซิร์ฟเวอร์
+3. `npm install`
+4. `npm run build -w shared`
+5. `npm run bootstrap:sheets` เมื่อมี Google credentials
+6. `npm run dev`
+7. เปิด http://localhost:5173 แล้วเข้าสู่ระบบด้วยบัญชี bootstrap สังเคราะห์
+8. ไปที่จัดการผู้ป่วย ลงทะเบียนผู้ป่วยสังเคราะห์ เช่น HN `SYN-HN-0001`
+9. ลองลงทะเบียน HN เดิมอีกครั้ง ระบบต้องปฏิเสธ
+10. ค้นหาด้วย HN และด้วยชื่อ แล้วเปิดโปรไฟล์
+11. แก้ไขเบอร์โทร แล้วสร้าง encounter อย่างน้อย 2 รายการ
+12. ตรวจว่าหน้า Medication History แสดงรายการว่าง และยังไม่มีปุ่มเพิ่มยา
+13. ออกจากระบบ แล้วเรียก `/api/patients` ต้องได้ 401
 
-## ความปลอดภัยระยะที่ 1
+## ความปลอดภัยระยะที่ 2
 
 - รหัสผ่านเก็บเป็นแฮช
 - เซสชันอยู่ในคุกกี้ HttpOnly และบันทึกที่แผ่นงาน `Sessions`
 - สิทธิ์ตรวจที่ backend แบบปฏิเสธไว้ก่อน
-- การเข้าสู่ระบบถูกจำกัดจำนวนครั้ง
-- การเข้าสู่ระบบสำเร็จถูกบันทึกใน `Audit_Logs`
+- การสร้างและแก้ไขผู้ป่วย รวมถึงการสร้าง encounter ถูกบันทึกใน `Audit_Logs`
+- อ้างอิงระเบียนด้วย UUID และปฏิเสธ encounter ที่ไม่มีผู้ป่วยหรือแผนก
+- การแก้ไขผู้ป่วยใช้ optimistic concurrency จากคอลัมน์ `version`

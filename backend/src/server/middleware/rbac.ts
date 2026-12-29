@@ -5,14 +5,35 @@ import type { AuthedRequest } from "./auth.js";
 export type Permission =
   | "auth.me"
   | "admin.ping"
-  | "health.read";
+  | "health.read"
+  | "patients.read"
+  | "patients.write"
+  | "encounters.read"
+  | "encounters.write"
+  | "departments.read"
+  | "medication_history.read";
+
+const CLINICAL_READ: Permission[] = [
+  "auth.me",
+  "health.read",
+  "patients.read",
+  "encounters.read",
+  "departments.read",
+  "medication_history.read",
+];
+
+const CLINICAL_WRITE: Permission[] = [
+  ...CLINICAL_READ,
+  "patients.write",
+  "encounters.write",
+];
 
 const MATRIX: Record<Role, ReadonlySet<Permission | "*">> = {
   Administrator: new Set(["*"]),
-  Pharmacist: new Set(["auth.me", "health.read"]),
-  Physician: new Set(["auth.me", "health.read"]),
-  Nurse: new Set(["auth.me", "health.read"]),
-  Viewer: new Set(["auth.me", "health.read"]),
+  Pharmacist: new Set(CLINICAL_WRITE),
+  Physician: new Set(CLINICAL_WRITE),
+  Nurse: new Set(CLINICAL_WRITE),
+  Viewer: new Set(CLINICAL_READ),
 };
 
 export function roleAllows(role: Role, permission: Permission): boolean {

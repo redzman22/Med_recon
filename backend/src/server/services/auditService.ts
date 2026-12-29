@@ -22,4 +22,22 @@ export class AuditService {
       new_values: { event: "login_failed", username },
     });
   }
+
+  async recordChange(input: {
+    userId: string;
+    action: "Create" | "Update" | "Soft Delete";
+    entityType: string;
+    entityId: string;
+    oldValues?: unknown;
+    newValues?: unknown;
+  }): Promise<void> {
+    await this.sheets.appendAuditLog({
+      user_id: input.userId,
+      action: input.action,
+      entity_type: input.entityType,
+      entity_id: input.entityId,
+      old_values: input.oldValues,
+      new_values: input.newValues,
+    });
+  }
 }
